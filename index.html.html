@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UE 13 – Communication Professionnelle</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0f1f3d;--navy-mid:#1a3260;--accent:#c8a96e;--accent-light:#e8d5a8;
+    --cream:#faf7f2;--white:#ffffff;--text:#1a1a2e;--text-muted:#6b7280;
+    --success:#22863a;--success-bg:#e6f4ea;--danger:#b91c1c;--danger-bg:#fef2f2;
+    --warning:#b45309;--warning-bg:#fffbeb;
+    --border:rgba(15,31,61,0.12);--shadow:0 4px 24px rgba(15,31,61,0.1);
+    --shadow-lg:0 12px 48px rgba(15,31,61,0.18);--radius:12px;--radius-lg:20px;
+    --transition:0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden}
+  .page{display:none;min-height:100vh}
+  .page.active{display:flex;flex-direction:column}
+  .fade-in{animation:fadeIn .4s ease forwards}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* HEADER */
+  .app-header{background:var(--navy);color:var(--white);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.25)}
+  .brand{font-family:'Playfair Display',serif;font-size:1.1rem;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+  .brand .tag{font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--accent);color:var(--navy);padding:2px 8px;border-radius:4px}
+  .header-actions{display:flex;gap:8px;align-items:center}
+  .back-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:var(--white);padding:6px 16px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.88rem;display:flex;align-items:center;gap:6px;transition:var(--transition)}
+  .back-btn:hover{background:rgba(255,255,255,.22)}
+  .prog-btn{background:rgba(200,169,110,.18);border:1px solid rgba(200,169,110,.4);color:var(--accent-light);padding:6px 14px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;display:flex;align-items:center;gap:6px;transition:var(--transition)}
+  .prog-btn:hover{background:rgba(200,169,110,.3)}
+
+  /* UNSAVED BAR */
+  .unsaved-bar{background:var(--warning-bg);border-bottom:1px solid rgba(180,83,9,.2);padding:8px 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .unsaved-bar span{font-size:.82rem;color:var(--warning);display:flex;align-items:center;gap:6px}
+  .unsaved-bar button{background:var(--warning);color:var(--white);border:none;padding:5px 14px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:var(--transition)}
+  .unsaved-bar button:hover{background:#92400e}
+
+  /* AUTO-SAVE BAR */
+  .autosave-bar{background:var(--success-bg);border-bottom:1px solid rgba(34,134,58,.2);padding:6px 2rem;display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--success);font-weight:500}
+
+  /* HOME */
+  #page-home{background:var(--navy);background-image:radial-gradient(ellipse 80% 60% at 60% 0%,rgba(200,169,110,.18) 0%,transparent 70%),radial-gradient(ellipse 50% 80% at 5% 90%,rgba(200,169,110,.1) 0%,transparent 60%);align-items:center;justify-content:center;padding:3rem 1.5rem}
+  .home-inner{max-width:560px;width:100%;text-align:center}
+  .home-badge{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(200,169,110,.4);padding:5px 14px;border-radius:20px;margin-bottom:1.5rem}
+  .home-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);color:var(--white);line-height:1.15;margin-bottom:.75rem}
+  .home-subtitle{color:rgba(255,255,255,.55);font-size:1rem;margin-bottom:.5rem}
+  .home-autosave-note{color:rgba(34,197,94,.7);font-size:.78rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:center;gap:6px}
+
+  .home-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.2rem}
+  @media(max-width:520px){.home-cards{grid-template-columns:1fr}}
+  .home-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-lg);padding:1.75rem 1rem;cursor:pointer;transition:var(--transition);display:flex;flex-direction:column;align-items:center;gap:.65rem}
+  .home-card:hover{background:rgba(255,255,255,.14);border-color:var(--accent);transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+  .home-card .icon{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.7rem}
+  .home-card .icon.ecrit{background:rgba(59,130,246,.2)}.home-card .icon.oral{background:rgba(234,179,8,.2)}.home-card .icon.notes{background:rgba(34,197,94,.2)}.home-card .icon.prog{background:rgba(200,169,110,.2)}
+  .home-card h3{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--white)}
+  .home-card p{font-size:.78rem;color:rgba(255,255,255,.42);line-height:1.4}
+  .home-footer{color:rgba(255,255,255,.28);font-size:.75rem}
+  .home-cards-4{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:521px){.home-cards-4{grid-template-columns:repeat(4,1fr)}}
+
+  /* CONTENT */
+  .content-area{flex:1;padding:2rem;max-width:900px;margin:0 auto;width:100%}
+  .section-header{margin-bottom:1.75rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .section-title{font-family:'Playfair Display',serif;font-size:1.75rem;color:var(--navy)}
+  .section-sub{font-size:.88rem;color:var(--text-muted);margin-top:3px}
+
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;border:none;transition:var(--transition)}
+  .btn-primary{background:var(--navy);color:var(--white)}.btn-primary:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow)}
+  .btn-accent{background:var(--accent);color:var(--navy);font-weight:600}.btn-accent:hover{background:var(--accent-light);transform:translateY(-1px)}
+  .btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}.btn-outline:hover{border-color:var(--navy);background:rgba(15,31,61,.04)}
+  .btn-danger{background:var(--danger-bg);color:var(--danger)}.btn-danger:hover{background:#fce0e0}
+  .btn-sm{padding:6px 14px;font-size:.82rem}
+
+  /* CARD / TABLE */
+  .card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
+  .card-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:var(--cream)}
+  .card-header h4{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--navy)}
+  .count-badge{background:var(--navy);color:var(--white);font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:20px}
+  table{width:100%;border-collapse:collapse}
+  th{background:var(--navy);color:rgba(255,255,255,.8);font-size:.75rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:10px 16px;text-align:left}
+  td{padding:12px 16px;font-size:.88rem;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(15,31,61,.025)}
+  td .actions{display:flex;gap:6px}
+  td.competence-tag span{background:rgba(15,31,61,.08);color:var(--navy);font-size:.75rem;padding:2px 8px;border-radius:4px}
+
+  /* FORMS */
+  .form-group{margin-bottom:1.2rem}
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:5px;letter-spacing:.02em}
+  input[type=text],textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--text);background:var(--white);transition:var(--transition);outline:none}
+  input[type=text]:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,31,61,.08)}
+  textarea{resize:vertical;min-height:80px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:600px){.form-row{grid-template-columns:1fr}}
+  .add-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+  .add-card h4{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+
+  /* QUIZ */
+  .quiz-wrap{display:flex;flex-direction:column;gap:1.5rem}
+  .quiz-q{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--shadow);transition:var(--transition)}
+  .quiz-q-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:1rem}
+  .quiz-num{width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--white);font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .quiz-q-text{font-weight:500;font-size:.95rem;line-height:1.5;flex:1}
+  .competence{font-size:.75rem;color:var(--text-muted);margin-top:2px}
+  .quiz-answer-label{font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:4px}
+  .quiz-correction{margin-top:.75rem;padding:.75rem 1rem;border-radius:8px;font-size:.88rem;background:rgba(34,134,58,.1);color:var(--success)}
+
+  /* EVAL */
+  .eval-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .eval-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--white);font-weight:600;font-size:.9rem;cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;color:var(--text)}
+  .eval-btn:hover{border-color:var(--navy);background:rgba(15,31,61,.06)}
+  .eval-btn.selected{background:var(--navy);color:var(--white);border-color:var(--navy)}
+
+  /* NOTES */
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+  @media(max-width:580px){.stats-row{grid-template-columns:1fr}}
+  .stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;text-align:center;box-shadow:var(--shadow)}
+  .stat-card .stat-val{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--navy);line-height:1;margin-bottom:4px}
+  .stat-card .stat-label{font-size:.8rem;color:var(--text-muted);font-weight:500}
+  .stat-card .stat-count{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+  .type-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:6px;font-size:.78rem;font-weight:600}
+  .type-badge.ecrit{background:rgba(59,130,246,.1);color:#1d4ed8}.type-badge.oral{background:rgba(234,179,8,.1);color:#a16207}
+  .note-bar-bg{height:6px;border-radius:3px;background:var(--border);flex:1;overflow:hidden}
+  .note-bar-fill{height:100%;border-radius:3px;background:var(--navy);transition:width .4s ease}
+  .note-bar-wrap{display:flex;align-items:center;gap:8px}
+
+  /* ORAL */
+  .oral-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--shadow)}
+  .oral-scenario{font-size:1.1rem;font-weight:500;line-height:1.6;color:var(--navy);padding:1.25rem;background:var(--cream);border-radius:var(--radius);margin:1rem 0;border-left:4px solid var(--accent);font-family:'Playfair Display',serif}
+
+  /* EMPTY */
+  .empty-state{text-align:center;padding:3rem 1rem;color:var(--text-muted)}
+  .empty-state .empty-icon{font-size:3rem;margin-bottom:.75rem}
+  .empty-state p{font-size:.92rem}
+
+  /* TOAST */
+  .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .toast{background:var(--navy);color:var(--white);padding:12px 20px;border-radius:10px;font-size:.88rem;box-shadow:var(--shadow-lg);animation:slideUp .3s ease forwards;max-width:300px;pointer-events:all}
+  .toast.success{border-left:4px solid #22c55e}.toast.error{border-left:4px solid #ef4444}.toast.info{border-left:4px solid var(--accent)}
+  @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(15,31,61,.55);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:1rem}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--white);border-radius:var(--radius-lg);padding:2rem;max-width:480px;width:100%;box-shadow:var(--shadow-lg);animation:fadeIn .3s ease forwards}
+  .modal h3{font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:1rem}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem}
+
+  /* MISC */
+  .divider{height:1px;background:var(--border);margin:1.5rem 0}
+  .inline-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .text-muted{color:var(--text-muted);font-size:.85rem}
+  .mt-1{margin-top:.5rem}.mt-2{margin-top:1rem}
+
+  /* PROGRAMME DRAWER */
+  .prog-drawer{position:fixed;top:0;right:0;width:min(560px,95vw);height:100vh;background:var(--white);box-shadow:-8px 0 40px rgba(15,31,61,.18);z-index:300;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(0.4,0,0.2,1)}
+  .prog-drawer.open{transform:translateX(0)}
+  .prog-drawer-overlay{position:fixed;inset:0;background:rgba(15,31,61,.4);z-index:299;display:none;backdrop-filter:blur(2px)}
+  .prog-drawer-overlay.open{display:block}
+  .prog-drawer-header{background:var(--navy);color:var(--white);padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .prog-drawer-header h3{font-family:'Playfair Display',serif;font-size:1.05rem}
+  .prog-drawer-close{background:rgba(255,255,255,.15);border:none;color:var(--white);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+  .prog-drawer-close:hover{background:rgba(255,255,255,.25)}
+  .prog-drawer-body{flex:1;overflow-y:auto;padding:1.5rem}
+  .prog-section{margin-bottom:2rem}
+  .prog-section-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:2px solid var(--accent);display:flex;align-items:center;gap:8px}
+  .prog-subsection{margin-bottom:1.25rem}
+  .prog-subsection-title{font-size:.82rem;font-weight:700;color:var(--navy-mid);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem}
+  .prog-competence{background:var(--cream);border-left:3px solid var(--accent);padding:.6rem 1rem;border-radius:0 8px 8px 0;margin-bottom:.4rem;font-size:.85rem;color:var(--text);line-height:1.5}
+  .prog-note{background:rgba(200,169,110,.1);border:1px solid rgba(200,169,110,.3);border-radius:8px;padding:.75rem 1rem;font-size:.8rem;color:var(--warning);margin-top:1rem;line-height:1.5}
+  .prog-search{width:100%;padding:9px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--text);background:var(--cream);outline:none;margin-bottom:1rem;transition:var(--transition)}
+  .prog-search:focus{border-color:var(--navy);background:var(--white)}
+  .prog-competence.hidden{display:none}
+  .prog-competence mark{background:rgba(200,169,110,.4);border-radius:3px;padding:0 2px}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="page-home" class="page active fade-in">
+  <div class="home-inner">
+    <div class="home-badge">DCG · UE 13</div>
+    <h1 class="home-title">Communication<br>Professionnelle</h1>
+    <p class="home-subtitle">Suivi des compétences · Auto-évaluation · Progression</p>
+    <p class="home-autosave-note">✅ Sauvegarde automatique activée</p>
+
+    <div class="home-cards home-cards-4">
+      <div class="home-card" onclick="showPage('page-ecrit')">
+        <div class="icon ecrit">📝</div><h3>Écrit</h3><p>Questions · Quiz aléatoire</p>
+      </div>
+      <div class="home-card" onclick="showPage('page-oral')">
+        <div class="icon oral">🎤</div><h3>Oral</h3><p>Situations professionnelles</p>
+      </div>
+      <div class="home-card" onclick="showPage('page-notes')">
+        <div class="icon notes">📊</div><h3>Notes</h3><p>Suivi &amp; progression</p>
+      </div>
+      <div class="home-card" onclick="openProg()">
+        <div class="icon prog">📋</div><h3>Programme</h3><p>Compétences UE 13</p>
+      </div>
+    </div>
+
+    <p class="home-footer" id="home-footer-info">Données chargées depuis le navigateur</p>
+  </div>
+</div>
+
+<!-- ÉCRIT -->
+<div id="page-ecrit" class="page">
+  <header class="app-header">
+    <div class="brand"><span>📝</span> Écrit <span class="tag">UE 13</span></div>
+    <div class="header-actions">
+      <button class="prog-btn" onclick="openProg()">📋 Programme</button>
+      <button class="back-btn" onclick="showPage('page-home')">← Accueil</button>
+    </div>
+  </header>
+  <div class="autosave-bar">✅ Sauvegarde automatique — vos données sont conservées dans ce navigateur</div>
+  <div class="content-area fade-in">
+    <div class="section-header">
+      <div><h2 class="section-title">Banque de questions</h2>
+      <div class="section-sub">Ajoutez vos questions et leurs réponses, puis lancez un quiz</div></div>
+      <button class="btn btn-accent" onclick="toggleAddForm('ecrit')">＋ Ajouter</button>
+    </div>
+    <div id="ecrit-add-form" class="add-card" style="display:none">
+      <h4>✏️ Nouvelle question</h4>
+      <div class="form-row">
+        <div class="form-group"><label>Question *</label><textarea id="eq-question" placeholder="Saisir la question…" rows="3"></textarea></div>
+        <div class="form-group"><label>Réponse *</label><textarea id="eq-reponse" placeholder="Saisir la réponse attendue…" rows="3"></textarea></div>
+      </div>
+      <div class="form-group"><label>Compétence (optionnel)</label><input type="text" id="eq-competence" placeholder="Ex : Rédiger un compte-rendu"></div>
+      <div class="inline-flex">
+        <button class="btn btn-primary" onclick="saveEcritQuestion()">Enregistrer</button>
+        <button class="btn btn-outline" onclick="toggleAddForm('ecrit')">Annuler</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h4>Liste des questions</h4>
+        <div class="inline-flex">
+          <span class="count-badge" id="ecrit-count">0</span>
+          <button class="btn btn-primary btn-sm" onclick="startQuiz()" id="btn-quiz">🎯 Se tester</button>
+        </div>
+      </div>
+      <div id="ecrit-table-wrap"><div class="empty-state"><div class="empty-icon">📂</div><p>Aucune question. Commencez par en ajouter une !</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <header class="app-header">
+    <div class="brand"><span>🎯</span> Quiz Écrit</div>
+    <div class="header-actions">
+      <button class="prog-btn" onclick="openProg()">📋 Programme</button>
+      <button class="back-btn" onclick="showPage('page-ecrit')">← Retour</button>
+    </div>
+  </header>
+  <div class="content-area fade-in"><div id="quiz-content"></div></div>
+</div>
+
+<!-- ORAL -->
+<div id="page-oral" class="page">
+  <header class="app-header">
+    <div class="brand"><span>🎤</span> Oral <span class="tag">UE 13</span></div>
+    <div class="header-actions">
+      <button class="prog-btn" onclick="openProg()">📋 Programme</button>
+      <button class="back-btn" onclick="showPage('page-home')">← Accueil</button>
+    </div>
+  </header>
+  <div class="autosave-bar">✅ Sauvegarde automatique — vos données sont conservées dans ce navigateur</div>
+  <div class="content-area fade-in">
+    <div class="section-header">
+      <div><h2 class="section-title">Situations professionnelles</h2>
+      <div class="section-sub">Ajoutez des situations de communication pour vous entraîner</div></div>
+      <button class="btn btn-accent" onclick="toggleAddForm('oral')">＋ Ajouter</button>
+    </div>
+    <div id="oral-add-form" class="add-card" style="display:none">
+      <h4>🎤 Nouvelle situation</h4>
+      <div class="form-group"><label>Description de la situation *</label><textarea id="oq-question" placeholder="Décrivez la situation…" rows="4"></textarea></div>
+      <div class="form-group"><label>Compétence ciblée (optionnel)</label><input type="text" id="oq-competence" placeholder="Ex : Conduire une réunion"></div>
+      <div class="inline-flex">
+        <button class="btn btn-primary" onclick="saveOralQuestion()">Enregistrer</button>
+        <button class="btn btn-outline" onclick="toggleAddForm('oral')">Annuler</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h4>Situations enregistrées</h4>
+        <div class="inline-flex">
+          <span class="count-badge" id="oral-count">0</span>
+          <button class="btn btn-primary btn-sm" onclick="startOralQuiz()" id="btn-oral-quiz">🎲 Se tester</button>
+        </div>
+      </div>
+      <div id="oral-table-wrap"><div class="empty-state"><div class="empty-icon">🗣️</div><p>Aucune situation enregistrée.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ORAL QUIZ -->
+<div id="page-oral-quiz" class="page">
+  <header class="app-header">
+    <div class="brand"><span>🎲</span> Exercice Oral</div>
+    <div class="header-actions">
+      <button class="prog-btn" onclick="openProg()">📋 Programme</button>
+      <button class="back-btn" onclick="showPage('page-oral')">← Retour</button>
+    </div>
+  </header>
+  <div class="content-area fade-in"><div id="oral-quiz-content"></div></div>
+</div>
+
+<!-- NOTES -->
+<div id="page-notes" class="page">
+  <header class="app-header">
+    <div class="brand"><span>📊</span> Notes <span class="tag">UE 13</span></div>
+    <div class="header-actions">
+      <button class="prog-btn" onclick="openProg()">📋 Programme</button>
+      <button class="back-btn" onclick="showPage('page-home')">← Accueil</button>
+    </div>
+  </header>
+  <div class="autosave-bar">✅ Sauvegarde automatique — vos données sont conservées dans ce navigateur</div>
+  <div class="content-area fade-in">
+    <div class="section-header">
+      <div><h2 class="section-title">Progression</h2>
+      <div class="section-sub">Historique de vos auto-évaluations</div></div>
+      <button class="btn btn-danger btn-sm" onclick="confirmReset()">🗑 Réinitialiser</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" id="stat-gen">—</div><div class="stat-label">Moyenne Générale</div><div class="stat-count" id="stat-gen-n"></div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-ecrit">—</div><div class="stat-label">Moyenne Écrit</div><div class="stat-count" id="stat-ecrit-n"></div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-oral">—</div><div class="stat-label">Moyenne Oral</div><div class="stat-count" id="stat-oral-n"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h4>Historique des évaluations</h4><span class="count-badge" id="hist-count">0</span></div>
+      <div id="hist-wrap"><div class="empty-state"><div class="empty-icon">📈</div><p>Aucune évaluation enregistrée.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <h3>Supprimer ?</h3><p>Cette action est immédiate et irréversible.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-delete')">Annuler</button>
+      <button class="btn btn-danger" id="modal-delete-confirm">Supprimer</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-reset">
+  <div class="modal">
+    <h3>Réinitialiser toutes les notes ?</h3><p>L'historique sera effacé définitivement.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-reset')">Annuler</button>
+      <button class="btn btn-danger" onclick="resetNotes()">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRAMME DRAWER -->
+<div class="prog-drawer-overlay" id="prog-overlay" onclick="closeProg()"></div>
+<div class="prog-drawer" id="prog-drawer">
+  <div class="prog-drawer-header">
+    <h3>📋 Programme UE 13 — Communication Professionnelle</h3>
+    <button class="prog-drawer-close" onclick="closeProg()">✕</button>
+  </div>
+  <div class="prog-drawer-body">
+    <input type="text" class="prog-search" placeholder="🔍 Rechercher une compétence…" oninput="filterProg(this.value)">
+
+    <div class="prog-note">
+      Le programme est découpé en deux parties. La répartition horaire entre parties et sous-parties est indicative. Les savoirs et compétences acquis en DCG seront approfondis en DSCG.
+    </div>
+
+    <div class="prog-section" style="margin-top:1.25rem">
+      <div class="prog-section-title">📚 Partie A — Maîtriser les opérations de recherche et d'analyse de l'information</div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">A1 — Identifier les besoins d'information</div>
+        <div class="prog-competence">Identifier les principales sources documentaires adaptées au contexte (documents et fichiers internes, Internet, bibliothèques, sites internet)</div>
+        <div class="prog-competence">Évaluer la qualité d'un document et de ses sources (pertinence, biais, fiabilité, traçabilité, actualité, coût et délai d'obtention des informations)</div>
+        <div class="prog-competence">Utiliser un outil de recherche d'informations adapté à son besoin (sensibiliser à la démarche d'enquête qualitative et/ou quantitative)</div>
+        <div class="prog-competence">Sélectionner un outil collaboratif adapté au contexte pour partager la recherche d'information</div>
+      </div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">A1 — Précisions et limites</div>
+        <div class="prog-competence">⚠️ L'utilisation de banques de données n'est pas attendue</div>
+        <div class="prog-competence">⚠️ Il est attendu une capacité à prendre du recul sur les résultats obtenus à l'issue de l'utilisation d'un outil de recherche documentaire</div>
+        <div class="prog-competence">⚠️ La sensibilisation à la démarche d'enquête ne suppose pas d'entrer dans le détail de la démarche statistique ni dans l'évaluation précise des biais, mais de donner les moyens à l'étudiant qui le souhaite d'en réaliser une dans le cadre de son rapport</div>
+        <div class="prog-competence">⚠️ Le programme ne comprend pas les méthodes d'échantillonnage</div>
+        <div class="prog-competence">⚠️ Les différents types d'entretien et leurs méthodes d'administration ne sont pas exigés</div>
+        <div class="prog-competence">⚠️ Les méthodes quantitatives sont abordées en PSE©</div>
+      </div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">A2 — Mettre en œuvre une veille informationnelle</div>
+        <div class="prog-competence">Objectifs et champ d'application de la veille</div>
+        <div class="prog-competence">Outils numériques de veille informationnelle</div>
+        <div class="prog-competence">⚠️ L'étudiant n'est pas censé maîtriser l'ensemble des outils de veille existants</div>
+      </div>
+    </div>
+
+    <div class="prog-section">
+      <div class="prog-section-title">💬 Partie B — Maîtriser les principes et outils de la communication professionnelle</div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">B1 — Comprendre la signification et l'importance d'une communication</div>
+        <div class="prog-competence">Définition, composantes et objectifs de la communication</div>
+        <div class="prog-competence">⚠️ Les théories de la communication ne sont pas attendues</div>
+      </div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">B2 — Analyser les situations de communication professionnelle et leurs enjeux</div>
+        <div class="prog-competence">Choisir des outils et des supports adaptés pour candidater à l'emploi ou pour l'utilité professionnelle visée</div>
+        <div class="prog-competence">Présenter et analyser une situation professionnelle et ses enjeux : types de communication professionnelle et formes de traitement de texte</div>
+        <div class="prog-competence">Construire une bibliographie, ne former des citations bibliographiques, saisir et organiser des données professionnelles</div>
+        <div class="prog-competence">Communiquer sur un réseau social à usage professionnel en respectant les règles professionnelles et sociales</div>
+        <div class="prog-competence">Réfléchir sur les bons pratiques des communications professionnelles écrites : plagiats, confidentialité, droit d'auteur</div>
+        <div class="prog-competence">Sélectionner de bons/mauvais exemples pratiques de communication professionnelle orale</div>
+      </div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">B2.1 — La communication orale professionnelle et brite</div>
+        <div class="prog-competence">Valeur et efficacité de la communication orale professionnelle et brite</div>
+        <div class="prog-competence">Stratégies d'argumentation en matière de communication</div>
+        <div class="prog-competence">Communication interne ou externe</div>
+        <div class="prog-competence">⚠️ Les termes de valeur d'une communication professionnelle sont trop larges pour faire l'objet d'un relevé de l'oral</div>
+      </div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">B3 — Maîtriser les outils de la communication professionnelle écrite</div>
+        <div class="prog-competence">Rédiger une lettre professionnelle : mise en page, organisation du contenu, registre de langue</div>
+        <div class="prog-competence">Rédiger un email professionnel : objet, structure, ton adapté</div>
+        <div class="prog-competence">Rédiger un compte-rendu : compte-rendu de réunion, de visite, d'activité professionnelle</div>
+        <div class="prog-competence">Rédiger un rapport : rapport de stage, rapport d'activité, note de synthèse</div>
+        <div class="prog-competence">Produire un document de synthèse à partir de sources multiples</div>
+        <div class="prog-competence">Utilisation d'outils de traitement de texte, de présentation et financiers</div>
+        <div class="prog-competence">Structuration d'une argumentation professionnelle écrite (logique, transitions, conclusion)</div>
+      </div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">B4 — Maîtriser les outils de la communication professionnelle orale</div>
+        <div class="prog-competence">Conduire ou participer à une réunion professionnelle : préparation, animation, gestion du temps, compte-rendu</div>
+        <div class="prog-competence">Réaliser une présentation orale professionnelle : structure, supports visuels, posture, gestion du stress</div>
+        <div class="prog-competence">Mener ou participer à un entretien professionnel : entretien d'embauche, entretien annuel, entretien client</div>
+        <div class="prog-competence">Participer à une communication collaborative : travail en équipe, gestion de conflits, prise de décision collective</div>
+        <div class="prog-competence">Sélectionner le bon vecteur de communication professionnelle orale en fonction du contexte</div>
+      </div>
+
+      <div class="prog-subsection">
+        <div class="prog-subsection-title">B5 — L'activité professionnelle de référence (rapport de stage)</div>
+        <div class="prog-competence">Permettre aux candidats de prendre contact avec le monde professionnel en rédigeant un cahier d'expériences comptables ou financières d'une entreprise, d'une collectivité publique, d'une association, en France ou à l'étranger</div>
+        <div class="prog-competence">D'observer le fonctionnement d'une organisation et d'approcher les connaissances acquises au travers des programmes de différentes unités d'enseignement et actualités notamment par le biais d'une veille informationnelle</div>
+        <div class="prog-competence">D'appliquer les concepts et les méthodes décrits dans le programme de cette unité d'enseignement</div>
+        <div class="prog-competence">1. Questionnement de 2 à 3 pistes au sujet développé à 14 fois au minimum et bibliographie, déploiement à un sujet directeur en obtenu éventuellement objectifs pour évaluer et permettre de leur de réflexion figurant par une veille et vos obtenus d'autres fichiers éventuellement réels</div>
+        <div class="prog-competence">2. Questionnement et analyse d'une situation de communication professionnelle liée à l'organisation observée, à 14 fois maximum (hors annexes et bibliographie), déployant à un sujet d'actualité en obtenu plus éventuellement si le cadre est avec 10 et d'autres fichiers éventuellement réels</div>
+        <div class="prog-competence">3. Une partie de 2 à 3 pistes au sujet d'outils de traitement, notamment en rapport et les objections éventuellement réels, les permettant par une orale directeur de la veille réflexion réaliser et permettre de leur réaliser étudiant dont le sujet</div>
+      </div>
+    </div>
+
+    <div class="prog-note">
+      💡 <strong>Conseil</strong> : utilisez la barre de recherche ci-dessus pour retrouver rapidement une compétence liée à une question de votre banque. Tapez un mot-clé comme "réunion", "lettre", "synthèse", "veille"…
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+const STORAGE_KEY = 'ue13_cp_data';
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let db = { ecrit: [], oral: [], notes: [] };
+
+// ─── LOCALSTORAGE ────────────────────────────────────────────────────────────
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      db.ecrit = Array.isArray(p.ecrit) ? p.ecrit : [];
+      db.oral  = Array.isArray(p.oral)  ? p.oral  : [];
+      db.notes = Array.isArray(p.notes) ? p.notes : [];
+    }
+  } catch(e) { console.warn('Erreur chargement storage', e); }
+}
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch(e) {
+    toast('Erreur de sauvegarde (storage plein ?)', 'error');
+  }
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'page-ecrit')  renderEcritList();
+  if (id === 'page-oral')   renderOralList();
+  if (id === 'page-notes')  renderNotes();
+}
+
+// ─── PROGRAMME DRAWER ────────────────────────────────────────────────────────
+function openProg() {
+  document.getElementById('prog-drawer').classList.add('open');
+  document.getElementById('prog-overlay').classList.add('open');
+}
+function closeProg() {
+  document.getElementById('prog-drawer').classList.remove('open');
+  document.getElementById('prog-overlay').classList.remove('open');
+}
+function filterProg(query) {
+  const q = query.toLowerCase().trim();
+  document.querySelectorAll('.prog-competence').forEach(el => {
+    const text = el.textContent.toLowerCase();
+    if (!q) {
+      el.classList.remove('hidden');
+      el.innerHTML = el.textContent;
+    } else if (text.includes(q)) {
+      el.classList.remove('hidden');
+      const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+      el.innerHTML = el.textContent.replace(re, '<mark>$1</mark>');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`; t.textContent = msg; c.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openDeleteModal(cb) {
+  document.getElementById('modal-delete').classList.add('open');
+  document.getElementById('modal-delete-confirm').onclick = () => { cb(); closeModal('modal-delete'); };
+}
+function confirmReset() { document.getElementById('modal-reset').classList.add('open'); }
+
+// ─── TOGGLE ──────────────────────────────────────────────────────────────────
+function toggleAddForm(t) {
+  const el = document.getElementById(t === 'ecrit' ? 'ecrit-add-form' : 'oral-add-form');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+// ─── ÉCRIT ───────────────────────────────────────────────────────────────────
+function saveEcritQuestion() {
+  const q = document.getElementById('eq-question').value.trim();
+  const r = document.getElementById('eq-reponse').value.trim();
+  const c = document.getElementById('eq-competence').value.trim();
+  if (!q || !r) { toast('Question et réponse sont obligatoires.', 'error'); return; }
+  db.ecrit.push({ id: Date.now(), question: q, reponse: r, competence: c });
+  document.getElementById('eq-question').value = '';
+  document.getElementById('eq-reponse').value = '';
+  document.getElementById('eq-competence').value = '';
+  document.getElementById('ecrit-add-form').style.display = 'none';
+  saveToStorage(); renderEcritList(); toast('Question ajoutée ✓');
+}
+function deleteEcrit(id) {
+  openDeleteModal(() => { db.ecrit = db.ecrit.filter(q => q.id !== id); saveToStorage(); renderEcritList(); toast('Question supprimée'); });
+}
+function renderEcritList() {
+  const n = db.ecrit.length;
+  document.getElementById('ecrit-count').textContent = n;
+  document.getElementById('btn-quiz').disabled = n < 1;
+  const w = document.getElementById('ecrit-table-wrap');
+  if (!n) { w.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div><p>Aucune question. Commencez par en ajouter une !</p></div>`; return; }
+  w.innerHTML = `<table><thead><tr><th>#</th><th>Question</th><th>Réponse</th><th>Compétence</th><th></th></tr></thead><tbody>
+    ${db.ecrit.map((q,i) => `<tr>
+      <td>${i+1}</td><td>${esc(q.question)}</td>
+      <td style="color:var(--text-muted)">${esc(q.reponse)}</td>
+      <td class="competence-tag"><span>${q.competence||'—'}</span></td>
+      <td><div class="actions"><button class="btn btn-danger btn-sm" onclick="deleteEcrit(${q.id})">🗑</button></div></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ─── QUIZ ────────────────────────────────────────────────────────────────────
+let currentQuiz=[], quizAnswers={}, selectedQuizNote=null;
+function startQuiz() {
+  if (!db.ecrit.length) return;
+  currentQuiz = [...db.ecrit].sort(() => Math.random()-.5).slice(0, Math.min(10, db.ecrit.length));
+  quizAnswers = {}; selectedQuizNote = null;
+  showPage('page-quiz'); renderQuiz();
+}
+function renderQuiz() {
+  document.getElementById('quiz-content').innerHTML = `
+    <div class="section-header"><div>
+      <h2 class="section-title">Quiz (${currentQuiz.length} questions)</h2>
+      <div class="section-sub">Répondez, puis cliquez sur "Corriger"</div>
+    </div></div>
+    <div class="quiz-wrap">
+      ${currentQuiz.map((q,i) => `<div class="quiz-q">
+        <div class="quiz-q-header"><div class="quiz-num">${i+1}</div>
+          <div><div class="quiz-q-text">${esc(q.question)}</div>
+          ${q.competence?`<div class="competence">${esc(q.competence)}</div>`:''}</div>
+        </div>
+        <div class="quiz-answer-label">Votre réponse :</div>
+        <textarea rows="2" style="width:100%" id="qa${i}" placeholder="Saisissez votre réponse…"
+          oninput="quizAnswers[${i}]=this.value"></textarea>
+      </div>`).join('')}
+      <div class="inline-flex mt-2">
+        <button class="btn btn-accent" onclick="revealQuiz()" style="font-size:1rem;padding:12px 28px">✅ Corriger &amp; m'auto-évaluer</button>
+      </div>
+    </div>`;
+}
+function revealQuiz() {
+  document.getElementById('quiz-content').innerHTML = `
+    <div class="section-header"><div>
+      <h2 class="section-title">Correction</h2>
+      <div class="section-sub">Comparez vos réponses avec la correction</div>
+    </div></div>
+    <div class="quiz-wrap">
+      ${currentQuiz.map((q,i) => `<div class="quiz-q">
+        <div class="quiz-q-header"><div class="quiz-num">${i+1}</div>
+          <div><div class="quiz-q-text">${esc(q.question)}</div></div>
+        </div>
+        <div class="quiz-answer-label" style="color:#1d4ed8">Votre réponse :</div>
+        <div style="font-size:.9rem;padding:8px 12px;background:rgba(59,130,246,.06);border-radius:8px;margin-bottom:8px">
+          ${esc(quizAnswers[i]||'(aucune réponse)')}
+        </div>
+        <div class="quiz-answer-label" style="color:var(--success)">Correction :</div>
+        <div class="quiz-correction">${esc(q.reponse)}</div>
+      </div>`).join('')}
+      <div class="card" style="padding:1.5rem">
+        <h4 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1rem">Auto-évaluation (note sur 10)</h4>
+        <div class="eval-grid" id="quiz-eval-grid">
+          ${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="eval-btn" onclick="selectQuizEval(${n})">${n}</button>`).join('')}
+        </div>
+        <div id="quiz-eval-msg" style="margin-top:1rem;font-size:.9rem;color:var(--text-muted)"></div>
+        <div style="margin-top:1rem;display:none" id="quiz-save-wrap">
+          <button class="btn btn-primary" onclick="saveQuizNote()">💾 Enregistrer dans les notes</button>
+        </div>
+      </div>
+    </div>`;
+}
+function selectQuizEval(n) {
+  selectedQuizNote = n;
+  document.querySelectorAll('#quiz-eval-grid .eval-btn').forEach((b,i) => b.classList.toggle('selected', i===n));
+  document.getElementById('quiz-eval-msg').textContent = `Sélectionné : ${n}/10`;
+  document.getElementById('quiz-save-wrap').style.display = 'block';
+}
+function saveQuizNote() {
+  if (selectedQuizNote === null) return;
+  db.notes.push({ id: Date.now(), date: today(), type: 'Ecrit', note: selectedQuizNote });
+  saveToStorage();
+  document.getElementById('quiz-save-wrap').style.display = 'none';
+  document.getElementById('quiz-eval-msg').innerHTML = `<span style="color:var(--success);font-weight:600">✅ Note enregistrée automatiquement !</span>`;
+  toast(`Note ${selectedQuizNote}/10 enregistrée`);
+}
+
+// ─── ORAL ────────────────────────────────────────────────────────────────────
+function saveOralQuestion() {
+  const q = document.getElementById('oq-question').value.trim();
+  const c = document.getElementById('oq-competence').value.trim();
+  if (!q) { toast('La description est obligatoire.', 'error'); return; }
+  db.oral.push({ id: Date.now(), question: q, competence: c });
+  document.getElementById('oq-question').value = '';
+  document.getElementById('oq-competence').value = '';
+  document.getElementById('oral-add-form').style.display = 'none';
+  saveToStorage(); renderOralList(); toast('Situation ajoutée ✓');
+}
+function deleteOral(id) {
+  openDeleteModal(() => { db.oral = db.oral.filter(q => q.id !== id); saveToStorage(); renderOralList(); toast('Situation supprimée'); });
+}
+function renderOralList() {
+  const n = db.oral.length;
+  document.getElementById('oral-count').textContent = n;
+  document.getElementById('btn-oral-quiz').disabled = n < 1;
+  const w = document.getElementById('oral-table-wrap');
+  if (!n) { w.innerHTML = `<div class="empty-state"><div class="empty-icon">🗣️</div><p>Aucune situation enregistrée.</p></div>`; return; }
+  w.innerHTML = `<table><thead><tr><th>#</th><th>Situation de communication</th><th>Compétence</th><th></th></tr></thead><tbody>
+    ${db.oral.map((q,i) => `<tr>
+      <td>${i+1}</td><td>${esc(q.question)}</td>
+      <td class="competence-tag"><span>${q.competence||'—'}</span></td>
+      <td><div class="actions"><button class="btn btn-danger btn-sm" onclick="deleteOral(${q.id})">🗑</button></div></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+let currentOralQ=null, selectedOralNote=null;
+function startOralQuiz() {
+  if (!db.oral.length) return;
+  currentOralQ = db.oral[Math.floor(Math.random()*db.oral.length)];
+  selectedOralNote = null;
+  showPage('page-oral-quiz'); renderOralQuiz();
+}
+function renderOralQuiz() {
+  document.getElementById('oral-quiz-content').innerHTML = `
+    <div class="section-header">
+      <div><h2 class="section-title">Exercice Oral</h2>
+      <div class="section-sub">Préparez-vous, puis auto-évaluez-vous</div></div>
+      <button class="btn btn-outline btn-sm" onclick="startOralQuiz()">🎲 Autre situation</button>
+    </div>
+    <div class="oral-card">
+      <div style="font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Situation tirée au hasard</div>
+      <div class="oral-scenario">${esc(currentOralQ.question)}</div>
+      ${currentOralQ.competence?`<div class="text-muted mt-1">Compétence visée : <strong>${esc(currentOralQ.competence)}</strong></div>`:''}
+      <div class="divider"></div>
+      <p style="font-size:.88rem;margin-bottom:.75rem">🎤 Entraînez-vous oralement. Notez ensuite votre performance.</p>
+      <h4 style="font-size:.9rem;font-weight:600;margin-bottom:.75rem">Auto-évaluation (note sur 10)</h4>
+      <div class="eval-grid" id="oral-eval-grid">
+        ${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="eval-btn" onclick="selectOralEval(${n})">${n}</button>`).join('')}
+      </div>
+      <div id="oral-eval-msg" style="margin-top:1rem;font-size:.9rem;color:var(--text-muted)"></div>
+      <div style="margin-top:1rem;display:none" id="oral-save-wrap">
+        <button class="btn btn-primary" onclick="saveOralNote()">💾 Enregistrer dans les notes</button>
+      </div>
+    </div>`;
+}
+function selectOralEval(n) {
+  selectedOralNote = n;
+  document.querySelectorAll('#oral-eval-grid .eval-btn').forEach((b,i) => b.classList.toggle('selected', i===n));
+  document.getElementById('oral-eval-msg').textContent = `Sélectionné : ${n}/10`;
+  document.getElementById('oral-save-wrap').style.display = 'block';
+}
+function saveOralNote() {
+  if (selectedOralNote === null) return;
+  db.notes.push({ id: Date.now(), date: today(), type: 'Oral', note: selectedOralNote });
+  saveToStorage();
+  document.getElementById('oral-save-wrap').style.display = 'none';
+  document.getElementById('oral-eval-msg').innerHTML = `<span style="color:var(--success);font-weight:600">✅ Note enregistrée automatiquement !</span>`;
+  toast(`Note ${selectedOralNote}/10 enregistrée`);
+}
+
+// ─── NOTES ───────────────────────────────────────────────────────────────────
+function renderNotes() {
+  const all=db.notes, e=all.filter(n=>n.type==='Ecrit'), o=all.filter(n=>n.type==='Oral');
+  const avg = arr => arr.length?(arr.reduce((s,n)=>s+n.note,0)/arr.length).toFixed(2):null;
+  const fmt = v => v!==null?`${v}/10`:'—';
+  document.getElementById('stat-gen').textContent   = fmt(avg(all));
+  document.getElementById('stat-ecrit').textContent  = fmt(avg(e));
+  document.getElementById('stat-oral').textContent   = fmt(avg(o));
+  document.getElementById('stat-gen-n').textContent  = `${all.length} évaluation${all.length>1?'s':''}`;
+  document.getElementById('stat-ecrit-n').textContent = `${e.length} évaluation${e.length>1?'s':''}`;
+  document.getElementById('stat-oral-n').textContent  = `${o.length} évaluation${o.length>1?'s':''}`;
+  document.getElementById('hist-count').textContent = all.length;
+  const w = document.getElementById('hist-wrap');
+  if (!all.length) { w.innerHTML=`<div class="empty-state"><div class="empty-icon">📈</div><p>Aucune évaluation enregistrée.</p></div>`; return; }
+  w.innerHTML = `<table><thead><tr><th>Date</th><th>Type</th><th>Note</th><th>Progression</th><th></th></tr></thead><tbody>
+    ${[...all].sort((a,b)=>b.id-a.id).map(n=>`<tr>
+      <td>${n.date}</td>
+      <td><span class="type-badge ${n.type.toLowerCase()}">${n.type==='Ecrit'?'📝':'🎤'} ${n.type}</span></td>
+      <td><strong>${n.note}/10</strong></td>
+      <td style="min-width:120px"><div class="note-bar-wrap">
+        <div class="note-bar-bg"><div class="note-bar-fill" style="width:${n.note*10}%"></div></div>
+        <span style="font-size:.78rem;color:var(--text-muted);white-space:nowrap">${n.note*10}%</span>
+      </div></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteNote(${n.id})">🗑</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+function deleteNote(id) {
+  openDeleteModal(() => { db.notes=db.notes.filter(n=>n.id!==id); saveToStorage(); renderNotes(); toast('Entrée supprimée'); });
+}
+function resetNotes() {
+  db.notes=[]; saveToStorage(); closeModal('modal-reset'); renderNotes(); toast('Notes réinitialisées');
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function today(){const d=new Date();return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+loadFromStorage();
+</script>
+</body>
+</html>
